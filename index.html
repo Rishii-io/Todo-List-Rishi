@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Taskly — A premium todo list with categories, drag-reorder, streaks, and smart reminders.">
+    <title>Taskly — Smart Todo List</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="mesh-bg"><div class="mesh-gradient"></div><div class="noise-overlay"></div></div>
+    <canvas id="confettiCanvas"></canvas>
+
+    <main class="app" id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-top">
+                <div class="brand">
+                    <div class="brand-icon">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="url(#iconGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <defs><linearGradient id="iconGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#a78bfa"/><stop offset="100%" style="stop-color:#6d28d9"/></linearGradient></defs>
+                            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1>Taskly</h1>
+                        <p class="date-display" id="dateDisplay"></p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" id="searchToggle" title="Search (Ctrl+K)">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </button>
+                    <button class="icon-btn" id="sortBtn" title="Sort tasks">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="13" y2="6"/><line x1="4" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="10" y2="18"/></svg>
+                    </button>
+
+                    <button class="icon-btn" id="themeToggle" title="Toggle theme">
+                        <svg class="ico-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                        <svg class="ico-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div class="search-bar" id="searchBar">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="searchInput" placeholder="Search tasks..." autocomplete="off">
+                <kbd>ESC</kbd>
+            </div>
+
+            <!-- Sort dropdown -->
+            <div class="sort-dropdown" id="sortDropdown">
+                <button class="sort-option" data-sort="newest">🕐 Newest first</button>
+                <button class="sort-option" data-sort="oldest">🕐 Oldest first</button>
+                <button class="sort-option" data-sort="priority">🔴 By priority</button>
+                <button class="sort-option" data-sort="alpha">🔤 Alphabetical</button>
+                <button class="sort-option" data-sort="due">📅 By due date</button>
+            </div>
+
+            <!-- Stats + Streak -->
+            <div class="stats-row">
+                <div class="progress-ring-wrapper">
+                    <svg class="progress-ring" width="54" height="54" viewBox="0 0 56 56">
+                        <circle class="ring-bg" cx="28" cy="28" r="24" fill="none" stroke-width="4"/>
+                        <circle class="ring-fill" id="progressRing" cx="28" cy="28" r="24" fill="none" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                    <span class="ring-pct" id="progressPct">0%</span>
+                </div>
+                <div class="stats-chips">
+                    <div class="chip"><span class="chip-n" id="sTotal">0</span> total</div>
+                    <div class="chip c-active"><span class="chip-n" id="sActive">0</span> active</div>
+                    <div class="chip c-done"><span class="chip-n" id="sDone">0</span> done</div>
+                    <div class="chip c-overdue" id="overdueChip" style="display:none"><span class="chip-n" id="sOverdue">0</span> overdue</div>
+                </div>
+                <div class="streak-badge" id="streakBadge" title="Daily streak">
+                    <span class="streak-fire">🔥</span>
+                    <span class="streak-num" id="streakNum">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Category pills -->
+        <div class="category-bar" id="categoryBar">
+            <button class="cat-pill active" data-cat="all">All</button>
+            <button class="cat-pill" data-cat="personal">🏠 Personal</button>
+            <button class="cat-pill" data-cat="work">💼 Work</button>
+            <button class="cat-pill" data-cat="study">📚 Study</button>
+            <button class="cat-pill" data-cat="health">💪 Health</button>
+            <button class="cat-pill" data-cat="other">📌 Other</button>
+        </div>
+
+        <!-- Add task -->
+        <section class="add-section">
+            <form id="addForm" class="add-form">
+                <div class="add-row">
+                    <input type="text" id="taskInput" class="add-input" placeholder="What do you need to do?" autocomplete="off" required>
+                    <button type="submit" class="add-submit" title="Add task">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </button>
+                </div>
+                <div class="add-opts">
+                    <div class="prio-sel" id="prioSel">
+                        <button type="button" class="prio-btn sel" data-p="none" title="None"><span class="prio-dot" style="background:#555"></span></button>
+                        <button type="button" class="prio-btn" data-p="low" title="Low"><span class="prio-dot" style="background:#34d399"></span></button>
+                        <button type="button" class="prio-btn" data-p="medium" title="Medium"><span class="prio-dot" style="background:#fbbf24"></span></button>
+                        <button type="button" class="prio-btn" data-p="high" title="High"><span class="prio-dot" style="background:#f87171"></span></button>
+                    </div>
+                    <select id="catSelect" class="cat-select">
+                        <option value="">📁 Category</option>
+                        <option value="personal">🏠 Personal</option>
+                        <option value="work">💼 Work</option>
+                        <option value="study">📚 Study</option>
+                        <option value="health">💪 Health</option>
+                        <option value="other">📌 Other</option>
+                    </select>
+                    <button type="button" class="opt-btn" id="dueToggle">📅 Due</button>
+                    <button type="button" class="opt-btn" id="remToggle">🔔 Remind</button>
+                </div>
+                <div class="add-extra" id="dueSection" style="display:none">
+                    <label>📅 Due date</label>
+                    <input type="date" id="dueInput" class="date-input">
+                </div>
+                <div class="add-extra" id="remSection" style="display:none">
+                    <label>🔔 Remind at</label>
+                    <input type="datetime-local" id="remInput" class="date-input">
+                </div>
+                <div class="add-extra" id="noteSection" style="display:none">
+                    <label>📝 Notes</label>
+                    <textarea id="noteInput" class="note-input" rows="2" placeholder="Add notes..."></textarea>
+                </div>
+                <button type="button" class="note-toggle" id="noteToggle">📝 Add notes</button>
+            </form>
+        </section>
+
+        <!-- Filter tabs -->
+        <div class="filters" id="filterTabs">
+            <button class="ftab active" data-f="all">All</button>
+            <button class="ftab" data-f="active">Active</button>
+            <button class="ftab" data-f="completed">Completed</button>
+            <div class="f-indicator" id="fIndicator"></div>
+        </div>
+
+        <!-- Task list -->
+        <ul class="task-list" id="taskList"></ul>
+
+        <!-- Empty state -->
+        <div class="empty" id="emptyState">
+            <div class="empty-art">
+                <svg width="72" height="72" viewBox="0 0 120 120" fill="none">
+                    <circle cx="60" cy="60" r="48" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.2"/>
+                    <rect x="38" y="35" width="44" height="50" rx="6" stroke="currentColor" stroke-width="1.5" opacity="0.25"/>
+                    <line x1="48" y1="50" x2="72" y2="50" stroke="currentColor" stroke-width="1.5" opacity="0.15"/>
+                    <line x1="48" y1="60" x2="66" y2="60" stroke="currentColor" stroke-width="1.5" opacity="0.15"/>
+                    <line x1="48" y1="70" x2="60" y2="70" stroke="currentColor" stroke-width="1.5" opacity="0.15"/>
+                </svg>
+            </div>
+            <h3 id="emptyH">No tasks yet</h3>
+            <p id="emptyP">Type above to add your first task</p>
+        </div>
+
+        <!-- Footer -->
+        <footer class="app-ft" id="appFt" style="display:none">
+            <button class="ft-btn clear" id="clearDone">🗑️ Clear done</button>
+            <span class="ft-hint">Drag tasks to reorder · <kbd>Ctrl</kbd>+<kbd>K</kbd> search</span>
+        </footer>
+    </main>
+
+    <!-- Undo snackbar -->
+    <div class="undo-bar" id="undoBar"><span>Task deleted</span><button id="undoBtn">Undo</button></div>
+
+    <!-- Reminder modal -->
+    <div class="modal-overlay" id="remModal">
+        <div class="modal-card">
+            <div class="modal-icon pulse-anim">🔔</div>
+            <h3>Task Reminder!</h3>
+            <p id="remModalText"></p>
+            <button id="remModalClose" class="modal-btn">Got it</button>
+        </div>
+    </div>
+
+    <!-- Toast container -->
+    <div class="toast-wrap" id="toastWrap"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
